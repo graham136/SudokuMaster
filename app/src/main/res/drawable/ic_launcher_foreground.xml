@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Board Outer Container -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M24,24 h60 v60 h-60 z" />
+
+    <!-- Highlighted Cells -->
+    <path
+        android:fillColor="#BAE6FD"
+        android:pathData="M24,24 h20 v20 h-20 z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M44,44 h20 v20 h-20 z" />
+
+    <!-- Thin Grid Lines (Row 1-8, Col 1-8) -->
+    <path
+        android:strokeColor="#94A3B8"
+        android:strokeWidth="0.8"
+        android:pathData="
+            M30.67,24 V84 M37.33,24 V84 M50.67,24 V84 M57.33,24 V84 M70.67,24 V84 M77.33,24 V84
+            M24,30.67 H84 M24,37.33 H84 M24,50.67 H84 M24,57.33 H84 M24,70.67 H84 M24,77.33 H84
+        " />
+
+    <!-- 3x3 Thick Grid Lines -->
+    <path
+        android:strokeColor="#1E293B"
+        android:strokeWidth="2"
+        android:pathData="
+            M44,24 V84 M64,24 V84
+            M24,44 H84 M24,64 H84
+        " />
+
+    <!-- Outer Border -->
+    <path
+        android:strokeColor="#0F172A"
+        android:strokeWidth="3"
+        android:fillColor="#00000000"
+        android:pathData="M24,24 h60 v60 h-60 z" />
+
+    <!-- Vector Number "5" in top-left block -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M31,30 h6 v2 h-4 v3 c0.5,-0.3 1.2,-0.4 2,-0.3 c1.5,0.2 2.5,1.2 2.5,2.6 c0,1.5 -1.2,2.7 -2.8,2.7 c-1.2,0 -2.2,-0.6 -2.6,-1.5 l1.6,-1 c0.2,0.5 0.6,0.8 1.1,0.8 c0.7,0 1.1,-0.5 1.1,-1.1 c0,-0.6 -0.5,-1 -1.1,-1 c-0.6,0 -1,0.2 -1.4,0.6 L31,37 Z" />
+
+    <!-- Vector Number "9" in middle block -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M54,49 c-1.5,0 -2.5,1.1 -2.5,2.5 c0,1.5 1,2.5 2.5,2.5 c0.8,0 1.5,-0.4 1.9,-1 v3.5 h-2 v1.8 h3.8 v-9.3 h-3.7 z M54,50.8 c0.7,0 1.2,0.5 1.2,1.2 c0,0.7 -0.5,1.2 -1.2,1.2 c-0.7,0 -1.2,-0.5 -1.2,-1.2 c0,-0.7 0.5,-1.2 1.2,-1.2 z" />
+
+</vector>
