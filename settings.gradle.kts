@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Soduko Master"
+rootProject.name = "sodukomaster"
 include(":app")
  

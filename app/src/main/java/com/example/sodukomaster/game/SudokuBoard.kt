@@ -1,9 +1,18 @@
 package com.example.sodukomaster.game
 
-class SudokuBoard(val grid: List<List<SudokuCell>>, val solution: Array<IntArray> = Array(9) { IntArray(9) }) {
+/** An immutable board. Every change returns a new one, which is what makes undo and redo simple. */
+class SudokuBoard(
+    val grid: List<List<SudokuCell>>,
+    val solution: Array<IntArray> = Array(9) { IntArray(9) },
+    val rules: SudokuRules = SudokuRules()
+) {
 
     companion object {
-        fun fromInitialGrid(initialGrid: Array<IntArray>, solutionGrid: Array<IntArray> = Array(9) { IntArray(9) }): SudokuBoard {
+        fun fromInitialGrid(
+            initialGrid: Array<IntArray>,
+            solutionGrid: Array<IntArray> = Array(9) { IntArray(9) },
+            rules: SudokuRules = SudokuRules()
+        ): SudokuBoard {
             val grid = List(9) { row ->
                 List(9) { col ->
                     val value = initialGrid[row][col]
@@ -15,83 +24,57 @@ class SudokuBoard(val grid: List<List<SudokuCell>>, val solution: Array<IntArray
                     )
                 }
             }
-            return SudokuBoard(grid, solutionGrid)
+            return SudokuBoard(grid, solutionGrid, rules)
         }
     }
 
-    fun getNumberCount(number: Int): Int {
-        var count = 0
-        for (r in 0 until 9) {
-            for (c in 0 until 9) {
-                if (grid[r][c].value == number) {
-                    count++
-                }
+    fun cell(index: Int): SudokuCell = grid[index / 9][index % 9]
+
+    fun solutionAt(index: Int): Int = solution[index / 9][index % 9]
+
+    fun toValues(): IntArray = IntArray(CELL_COUNT) { cell(it).value ?: 0 }
+
+    fun getNumberCount(number: Int): Int = grid.sumOf { row -> row.count { it.value == number } }
+
+    /** Places [value]. With [tidyNotes], also removes that note from every cell that can no longer hold it. */
+    fun withValue(index: Int, value: Int, tidyNotes: Boolean): SudokuBoard {
+        if (cell(index).isGiven) return this
+        val peers = if (tidyNotes) rules.peers[index].toSet() else emptySet()
+        return mapCells { cell ->
+            when {
+                cell.index == index -> cell.copy(value = value, notes = 0)
+                cell.index in peers && cell.notes and (1 shl value) != 0 ->
+                    cell.copy(notes = cell.notes and (1 shl value).inv())
+                else -> cell
             }
         }
-        return count
     }
 
-    fun copyWithUpdate(row: Int, col: Int, value: Int?): SudokuBoard {
-        val newGrid = grid.mapIndexed { r, rowList ->
-            if (r == row) {
-                rowList.mapIndexed { c, cell ->
-                    if (c == col && !cell.isGiven) {
-                        cell.copy(value = value)
-                    } else {
-                        cell
-                    }
-                }
-            } else {
-                rowList
-            }
-        }
-        return SudokuBoard(newGrid, solution)
+    fun withNoteToggled(index: Int, number: Int): SudokuBoard {
+        if (cell(index).value != null) return this
+        return mapCells { if (it.index == index) it.copy(notes = it.notes xor (1 shl number)) else it }
     }
 
-    fun isCompletedAndValid(): Boolean {
-        // Check if all cells are filled
-        for (r in 0 until 9) {
-            for (c in 0 until 9) {
-                if (grid[r][c].value == null) return false
-            }
-        }
-        return isValid()
+    /** Removes the player's number and notes from a cell. */
+    fun withCellCleared(index: Int): SudokuBoard {
+        val target = cell(index)
+        if (target.isGiven || (target.value == null && target.notes == 0)) return this
+        return mapCells { if (it.index == index) it.copy(value = null, notes = 0) else it }
     }
+
+    private fun mapCells(change: (SudokuCell) -> SudokuCell) =
+        SudokuBoard(grid.map { row -> row.map(change) }, solution, rules)
+
+    fun isCompletedAndValid(): Boolean = grid.all { row -> row.all { it.value != null } } && isValid()
 
     fun isValid(): Boolean {
-        for (i in 0 until 9) {
-            if (!isValidGroup(getRow(i))) return false
-            if (!isValidGroup(getCol(i))) return false
-            if (!isValidGroup(getBox(i))) return false
+        val values = toValues()
+        fun noRepeats(cells: List<Int>): Boolean {
+            val filled = cells.map { values[it] }.filter { it != 0 }
+            return filled.size == filled.distinct().size
         }
-        return true
-    }
-
-    private fun getRow(row: Int): List<SudokuCell> = grid[row]
-
-    private fun getCol(col: Int): List<SudokuCell> = grid.map { it[col] }
-
-    private fun getBox(boxIndex: Int): List<SudokuCell> {
-        val startRow = (boxIndex / 3) * 3
-        val startCol = (boxIndex % 3) * 3
-        val box = mutableListOf<SudokuCell>()
-        for (r in startRow until startRow + 3) {
-            for (c in startCol until startCol + 3) {
-                box.add(grid[r][c])
-            }
+        return rules.units.all { noRepeats(it.cells.toList()) } && rules.cages.all { cage ->
+            noRepeats(cage.cells) && (cage.cells.any { values[it] == 0 } || cage.cells.sumOf { values[it] } == cage.sum)
         }
-        return box
-    }
-
-    private fun isValidGroup(group: List<SudokuCell>): Boolean {
-        val seen = mutableSetOf<Int>()
-        for (cell in group) {
-            val value = cell.value
-            if (value != null) {
-                if (seen.contains(value)) return false
-                seen.add(value)
-            }
-        }
-        return true
     }
 }
